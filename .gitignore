@@ -1,0 +1,9 @@
+node_modules/
+dist/
+channels.json
+servers.json
+messages.json
+users.json
+friends.json
+direct-messages.json
+*.tmp

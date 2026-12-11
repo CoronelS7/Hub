@@ -1,0 +1,16 @@
+{
+  "name": "hubb-community-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicativo desktop Hubb com chat comunitário",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  },
+  "engines": { "node": ">=18" }
+}

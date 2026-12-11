@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hubb - Amigos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="friends.css?v=87">
+</head>
+<body>
+  <main class="discord-shell" id="friendsView" aria-label="Hubb - Amigos">
+    
+    <nav class="discord-servers" aria-label="Servidores">
+      <button class="discord-server active" id="homeButton" title="Início"><span class="discord-logo">H</span></button>
+      <div class="rail-line" aria-hidden="true"></div>
+      <div class="dm-shortcuts" id="dmShortcutsFriends" aria-label="Conversas recentes"></div>
+      <div class="discord-server-stack" id="serverListFriends" aria-label="Suas comunidades"></div>
+      <button type="button" class="discord-server add" id="createServerButton" title="Criar servidor" onclick="document.getElementById('createServerModal').classList.add('open');document.getElementById('createServerModal').setAttribute('aria-hidden','false');if(window.openCreateServerDialog)window.openCreateServerDialog()">+</button>
+    </nav>
+
+    <button type="button" id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-label="Fechar navegação"></button>
+    <aside class="discord-dms">
+      <div class="discord-search"><input type="search" id="dmSearch" placeholder="Encontre ou comece uma conversa"></div>
+      <nav class="discord-dm-list" aria-label="Conversas">
+  <button class="discord-dm-item active" id="friendsNavButton"><span class="dm-symbol">H</span><span class="dm-name">Amigos</span></button>
+  <div class="dm-section-heading"><span>Mensagens diretas</span><button type="button" id="newDmButton" aria-label="Nova conversa" title="Nova conversa">＋</button></div>
+  <div id="dmList"><p class="empty-dm">Suas conversas aparecerão aqui.</p></div>
+</nav>
+      <footer class="discord-user">
+        <span class="dm-avatar green user-initials">VC</span>
+        <div class="discord-user-meta"><strong id="friendsUsername">Você</strong><span class="presence-label"><i></i><span id="friendsStatus">Online</span></span></div>
+        <button type="button" class="audio-toggle" data-audio-action="microphone" onclick="toggleMicrophone()" aria-label="Silenciar microfone" title="Silenciar microfone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path><path class="mute-slash" d="m5 5 14 14"></path></svg></button>
+        <button type="button" class="device-menu-toggle" data-device-kind="audioinput" aria-label="Escolher microfone" title=""><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"></path></svg></button>
+        <button type="button" class="audio-toggle" data-audio-action="deafen" onclick="toggleDeafen()" aria-label="Desativar áudio de saída" title="Desativar áudio de saída"><svg viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1"></path><path d="M3 12h4v8H5a2 2 0 0 1-2-2zm18 0h-4v8h2a2 2 0 0 0 2-2z"></path><path class="deafen-slash" d="m5 5 14 14"></path></svg></button>
+        <button type="button" class="device-menu-toggle" data-device-kind="audiooutput" aria-label="Escolher saída de áudio" title=""><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"></path></svg></button>
+        <button type="button" data-tooltip="Abrir configurações" aria-label="Abrir configurações" title="" id="settingsButtonFriends">⚙</button>
+      </footer>
+    </aside>
+
+    <section class="discord-friends">
+      <header class="discord-topbar">
+        <button type="button" id="mobileNavToggle" class="mobile-nav-toggle" aria-label="Abrir conversas">☰</button><div class="discord-topbar-title"><strong>Amigos</strong></div>
+        <nav class="friends-tabs" aria-label="Lista de amigos">
+          <button class="friend-tab active" data-tab="online">Disponível</button>
+          <button class="friend-tab" data-tab="all">Todos</button>
+          <button class="friend-tab" data-tab="pending">Pendente</button>
+          <button class="friend-tab add-friend-tab" data-tab="add">Adicionar amigo</button>
+        </nav>
+        <button class="topbar-add" id="quickAddFriend" aria-label="Adicionar amigo">＋</button>
+      </header>
+      <section class="direct-conversation" id="directConversation" hidden><header class="direct-header"><button type="button" id="backToFriends">‹ Amigos</button><span class="dm-avatar green" id="directAvatar">?</span><strong id="directName"></strong></header><div class="direct-messages" id="directMessages"></div><form class="direct-composer" id="directForm"><button type="button" class="direct-attach" id="directAttach">＋</button><input type="file" id="directFile" hidden><input id="directInput" maxlength="2000" autocomplete="off" placeholder="Mensagem direta"><button type="submit">Enviar</button></form></section>
+      <section class="friends-content" id="friendsContent">
+        <div class="friend-search"><input type="search" id="friendSearch" placeholder="Buscar"><span>⌕</span></div>
+        <section class="friend-list-panel" data-panel="online">
+  <h2 class="friend-section-title">AMIGOS ONLINE</h2>
+  <div class="empty-state" id="emptyOnline"><span class="empty-mark">H</span><h3>Ninguém por aqui ainda</h3><p>Adicione pessoas para ver quando estiverem disponíveis.</p><button type="button" class="empty-action" data-open-add>Adicionar amigo</button></div><div id="onlineFriends"></div>
+</section>
+        <section class="friend-list-panel" data-panel="all" hidden>
+  <h2 class="friend-section-title">TODOS OS AMIGOS</h2>
+  <div class="empty-state compact" id="emptyAll"><h3>Sua lista está vazia</h3><p>Seus amigos aparecerão aqui.</p></div><div id="allFriends"></div>
+</section>
+        <section class="friend-list-panel" data-panel="pending" hidden>
+  <h2 class="friend-section-title">SOLICITAÇÕES PENDENTES</h2>
+  <div class="empty-state compact" id="emptyRequests"><h3>Nenhuma solicitação pendente</h3><p>Quando alguém enviar uma solicitação, ela aparecerá aqui.</p></div><div id="friendRequests"></div>
+</section>
+        <section class="friend-list-panel add-friend-panel" data-panel="add" hidden>
+          <h2>ADICIONAR AMIGO</h2><p>Você pode adicionar amigos usando o nome de usuário deles.</p>
+          <form id="addFriendForm"><input id="addFriendInput" placeholder="Nome de usuário"><button type="submit">Enviar solicitação</button></form>
+          <p id="friendFeedback" aria-live="polite"></p>
+        </section>
+      </section>
+    </section>
+
+    <aside class="discord-activity">
+      <div class="activity-inner">
+        <h2>Ativo agora</h2>
+        <div class="activity-empty"><span class="activity-empty-icon">✦</span><h3>Nenhuma atividade por enquanto</h3><p>Quando sua comunidade estiver ativa, as novidades aparecerão aqui.</p></div>
+      </div>
+    </aside>
+  </main>
+
+  <main class="app-shell">
+    <aside class="server-rail" aria-label="Navegação da comunidade">
+  <button class="server-icon home active" aria-label="Amigos" title="Amigos"><span class="hubb-mark">H</span></button>
+  <div class="rail-line" aria-hidden="true"></div>
+  <div class="dm-shortcuts" id="dmShortcutsApp" aria-label="Conversas recentes"></div>
+  <div class="server-list-app" id="serverListApp" aria-label="Suas comunidades">
+    <button type="button" class="server-icon add" id="createServerButtonApp" title="Criar servidor" onclick="document.getElementById('createServerModal').classList.add('open');document.getElementById('createServerModal').setAttribute('aria-hidden','false');if(window.openCreateServerDialog)window.openCreateServerDialog()">+</button>
+  </div>
+</aside>
+
+    <aside class="channel-sidebar">
+      <header class="server-header">
+        <div class="server-heading-group">
+          <p class="server-kicker">SERVIDOR</p>
+          <div class="server-heading-row">
+            <h1 id="communityTitle">Hubb</h1>
+            <button type="button" class="server-menu-toggle" id="serverMenuToggle" aria-label="Abrir menu do servidor" title="Menu do servidor" aria-controls="serverMenu" aria-expanded="false" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6 3.5 3.5L11.5 6"></path></svg>
+            </button>
+          </div>
+          <div class="server-menu" id="serverMenu" aria-label="Menu do servidor" hidden>
+            <button type="button" id="serverMenuInvite">Convidar pessoas</button>
+            <button type="button" id="serverMenuManageRoles" hidden>Gerenciar cargos</button>
+            <button type="button" class="danger" id="serverMenuDelete" hidden>Excluir servidor</button>
+          </div>
+        </div>
+        <button type="button" class="icon-button invite-server-button" id="inviteServerButton" title="Convidar para o servidor" aria-label="Convidar para o servidor" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6m-3-3h6"></path></svg>
+        </button>
+      </header>
+
+      <nav class="channel-nav" aria-label="Canais">
+  <section class="channel-group">
+    <div class="channel-group-heading"><span>CANAIS DE TEXTO</span><button type="button" class="channel-group-toggle" data-channel-group-toggle="text" aria-controls="channelList" aria-expanded="true" aria-label="Recolher canais de texto" title="Recolher canais"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6 3.5 3.5L11.5 6"/></svg></button><button type="button" id="createChannelButton" aria-label="Criar canal" title="Criar canal">＋</button></div>
+    <div id="channelList"></div>
+  </section>
+  <section class="channel-group">
+    <div class="channel-group-heading"><span>CANAIS DE VOZ</span><button type="button" class="channel-group-toggle" data-channel-group-toggle="voice" aria-controls="voiceChannelList" aria-expanded="true" aria-label="Recolher canais de voz" title="Recolher canais"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6 3.5 3.5L11.5 6"/></svg></button></div>
+    <div id="voiceChannelList"><p class="empty-channel-list">Nenhuma sala de voz criada.</p></div>
+  </section>
+</nav>
+
+      <div class="sidebar-user-area" id="sidebarUserArea">
+      <section class="voice-connected-panel" id="voiceConnectedPanel" hidden aria-label="Conexão de voz">
+        <div class="voice-connected-heading">
+          <div><strong>Voz conectada</strong><span id="voiceConnectedRoom">Sala de voz</span></div>
+          <span class="voice-connected-live" aria-label="Conectado"></span>
+        </div>
+        <div class="voice-connected-actions">
+          <button type="button" id="voiceConnectedCamera" aria-label="Ligar câmera" title="Ligar câmera">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg>
+          </button>
+          <button type="button" id="voiceConnectedShare" aria-label="Compartilhar tela" title="Compartilhar tela" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4m-3-10 3-3 3 3m-3-3v7"></path></svg>
+          </button>
+          <button type="button" id="voiceConnectedDisconnect" class="disconnect" aria-label="Desconectar" title="Desconectar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3.5 10 8 8.3 9.7c1.2 2.4 3.1 4.3 5.5 5.5l1.7-1.7 4.5 2.5-1 3.5c-.3 1.1-1.4 1.8-2.5 1.5C9.8 19.5 4.5 14.2 3 7.5 2.7 6.4 3.4 5.3 4.5 5l3-.5Z"></path></svg>
+          </button>
+        </div>
+      </section>
+
+      <footer class="user-panel">
+        <span class="avatar user-avatar">JP<span class="status-dot"></span></span>
+        <div class="user-meta"><strong id="communityUsername">Você</strong><span class="presence-label"><i></i><span id="communityStatus">Online</span></span></div>
+        <button type="button" class="panel-button audio-toggle" data-audio-action="microphone" onclick="toggleMicrophone()" aria-label="Silenciar microfone" title="Silenciar microfone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path><path class="mute-slash" d="m5 5 14 14"></path></svg></button>
+        <button type="button" class="panel-button device-menu-toggle" data-device-kind="audioinput" aria-label="Escolher microfone" title=""><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"></path></svg></button>
+        <button type="button" class="panel-button audio-toggle" data-audio-action="deafen" onclick="toggleDeafen()" aria-label="Desativar áudio de saída" title="Desativar áudio de saída"><svg viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1"></path><path d="M3 12h4v8H5a2 2 0 0 1-2-2zm18 0h-4v8h2a2 2 0 0 0 2-2z"></path><path class="deafen-slash" d="m5 5 14 14"></path></svg></button>
+        <button type="button" class="panel-button device-menu-toggle" data-device-kind="audiooutput" aria-label="Escolher saída de áudio" title=""><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"></path></svg></button>
+        <button type="button" class="panel-button" data-tooltip="Abrir configurações" aria-label="Abrir configurações" title="" id="settingsButtonApp">⚙</button>
+      </footer>
+      </div>
+    </aside>
+
+    <section class="chat-area">
+      <header class="chat-header">
+        <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Abrir canais" aria-expanded="false">☰</button>
+        <div class="chat-title"><span class="hash large" id="channelTitleIcon">#</span><h2 id="channelTitle">Selecione um canal</h2></div>
+        <div class="header-actions">
+          <button class="icon-button" title="Chamada de voz" id="voiceCallBtn" aria-label="Iniciar chamada de voz">
+            <svg viewBox="0 0 24 24"><path d="M7.5 3.5 10 8 8.3 9.7c1.2 2.4 3.1 4.3 5.5 5.5l1.7-1.7 4.5 2.5-1 3.5c-.3 1.1-1.4 1.8-2.5 1.5C9.8 19.5 4.5 14.2 3 7.5 2.7 6.4 3.4 5.3 4.5 5l3-.5Z"></path></svg>
+          </button>
+          <button class="icon-button" id="showMembersButton" type="button" title="Ocultar participantes" aria-label="Ocultar participantes" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="8" r="4"></circle><path d="M17 10.8a3.5 3.5 0 0 0 0-6.6M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4"></path></svg>
+          </button>
+          <label class="search-box"><input type="search" id="searchInput" placeholder="Buscar"><span>⌕</span></label>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+  <div class="channel-intro" id="channelIntro">
+    <div class="intro-icon">#</div>
+    <h3>Escolha por onde começar</h3>
+    <p>Crie seu primeiro canal de texto para conversar com sua comunidade.</p>
+    <button type="button" class="empty-action" id="emptyCreateChannel">Criar canal</button>
+  </div>
+</div>
+
+      <section class="voice-room-view" id="voiceRoomView" aria-label="Sala de voz" hidden>
+        <div class="voice-room-layout">
+          <section class="voice-room-stage">
+            <header class="voice-room-stage-header"><strong><i></i><span id="voiceRoomStageTitle">Sala de voz</span></strong><span id="voiceRoomStatus">Sala aberta</span></header>
+            <div class="voice-room-participants" id="voiceRoomParticipants"></div>
+          </section>
+          <aside class="voice-room-activity">
+            <div class="voice-room-illustration" aria-hidden="true">
+              <svg viewBox="0 0 220 160"><path d="M63 22h94l-9 48c-5 24-19 38-38 38S77 94 72 70l-9-48Zm-1 12H38c0 31 12 48 36 49m83-49h24c0 31-12 48-36 49M110 109v19m-24 0h48l12 15H74l12-15Z" fill="#8064f4" stroke="#b2a1ff" stroke-width="8" stroke-linejoin="round"/><path d="m109 38 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2 7-15Z" fill="#e1d8ff"/><circle cx="42" cy="111" r="20" fill="#ed51c6"/><path d="m28 108 14-9 14 9-14 9-14-9Z" fill="#ff91df"/><path d="m176 102 26 15-12 27-27-15 13-27Z" fill="#46d8a1"/><path d="m176 102 1 27 13 15 12-27-26-15Z" fill="#7af0c1"/></svg>
+            </div>
+            <h3 id="voiceActivityTitle">Faça algo junto</h3>
+            <p id="voiceActivityDescription">Convide alguém para conversar ou escolha uma atividade para a sala.</p>
+            <div class="voice-room-actions"><button type="button" id="voiceRoomInviteButton">Convidar para voz</button><button type="button" id="voiceRoomChooseActivity">Escolher atividade</button></div>
+            <div class="voice-room-popover" id="voiceInvitePanel" hidden></div>
+            <div class="voice-room-popover" id="voiceActivityPicker" hidden>
+              <strong>Escolha uma atividade</strong>
+              <button type="button" data-voice-activity="Jogar juntos">Jogar juntos</button>
+              <button type="button" data-voice-activity="Assistir juntos">Assistir juntos</button>
+              <button type="button" data-voice-activity="Compartilhar ideias">Compartilhar ideias</button>
+            </div>
+          </aside>
+        </div>
+        <footer class="voice-room-controls">
+          <button type="button" id="voiceRoomJoinButton">Entrar na voz</button>
+          <button type="button" id="voiceRoomMicButton" title="Silenciar microfone" aria-label="Silenciar microfone" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path><path class="mute-slash" d="m5 5 14 14"></path></svg><span class="control-label">Silenciar microfone</span></button>
+          <button type="button" id="voiceRoomCameraButton" title="Ligar câmera" aria-label="Ligar câmera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg><span class="control-label">Ligar câmera</span></button>
+          <button type="button" id="voiceRoomShareButton" aria-label="Iniciar transmissão" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4m-3-10 3-3 3 3m-3-3v6"></path></svg><span class="control-label">Iniciar transmissão</span></button>
+          <button type="button" id="voiceRoomLeaveButton" aria-label="Desconectar" title="Desconectar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3.5 10 8 8.3 9.7c1.2 2.4 3.1 4.3 5.5 5.5l1.7-1.7 4.5 2.5-1 3.5c-.3 1.1-1.4 1.8-2.5 1.5C9.8 19.5 4.5 14.2 3 7.5 2.7 6.4 3.4 5.3 4.5 5l3-.5Z"></path></svg><span class="control-label">Desconectar</span></button>
+        </footer>
+        <button type="button" class="voice-room-fullscreen" id="voiceRoomFullscreenButton" aria-label="Entrar em tela cheia" title="Entrar em tela cheia" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"></path></svg></button>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="messageForm">
+          <button type="button" class="add-file" id="attachButton" title="Anexar arquivo" aria-label="Anexar arquivo">+</button><input type="file" id="channelFile" hidden>
+          <input type="file" id="gifFile" accept="image/gif,.gif" hidden>
+          <input id="messageInput" type="text" maxlength="2000" autocomplete="off" placeholder="Crie um canal antes de enviar mensagens" disabled>
+          <button type="button" class="composer-button" id="gifButton" title="Anexar GIF" aria-label="Anexar GIF">GIF</button>
+          <button type="button" class="composer-button emoji" id="emojiButton" title="Inserir emoji" aria-label="Inserir emoji" aria-expanded="false" aria-controls="composerEmojiPicker">☺</button>
+          <button type="submit" class="send-button" title="Enviar" aria-label="Enviar">➤</button>
+        </form>
+        <div class="emoji-picker" id="composerEmojiPicker" role="group" aria-label="Escolher emoji" hidden></div>
+      </footer>
+    </section>
+
+    <aside class="member-sidebar"><div class="member-section"><h3 id="memberCount">MEMBROS — 0</h3><div id="memberList"><p class="empty-members">Ninguém conectado agora.</p></div></div></aside>
+  </main>
+
+  <div class="call-modal" id="callModal" aria-hidden="true">
+    <div class="call-card">
+      <div class="call-top">
+        <div><span class="live-dot"></span><strong id="callRoom">Sala de voz</strong></div>
+        <button class="icon-button" id="closeCall" title="Fechar">×</button>
+      </div>
+      <div class="call-stage">
+        <video id="localVideo" autoplay muted playsinline></video>
+        <div class="camera-placeholder" id="cameraPlaceholder"><span>VC</span><strong>Câmera desligada</strong></div>
+        <div class="remote-media" id="remoteMedia"></div>
+        <div class="call-participants" id="callParticipants"></div>
+        
+      </div>
+      <div class="call-controls">
+        <button id="micBtn" title="Microfone">⌁</button>
+        <button id="cameraBtn" title="Câmera">◉</button>
+        <button class="hangup" id="hangupBtn" title="Encerrar">☎</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-share-modal" id="screenShareModal" aria-hidden="true" hidden>
+    <section class="screen-share-dialog" role="dialog" aria-modal="true" aria-labelledby="screenShareTitle">
+      <header>
+        <div><span>COMPARTILHAMENTO</span><h2 id="screenShareTitle">O que deseja compartilhar?</h2><p id="screenShareDescription">Escolha uma janela ou a tela inteira.</p></div>
+        <button type="button" id="closeScreenShareModal" aria-label="Fechar">×</button>
+      </header>
+      <div class="screen-share-options" id="screenShareOptions">
+        <button type="button" data-screen-share-surface="window">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"></rect><path d="M3 8h18m-12 9h6"></path></svg>
+          <strong>Compartilhar janela</strong>
+          <span>Escolha um aplicativo aberto</span>
+        </button>
+        <button type="button" data-screen-share-surface="screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="14" rx="2"></rect><path d="M8 21h8m-4-3.5V21"></path></svg>
+          <strong>Compartilhar tela</strong>
+          <span>Compartilhe a tela inteira</span>
+        </button>
+      </div>
+      <div class="screen-share-settings" id="screenShareSettings" aria-label="Opções da transmissão">
+        <label class="screen-share-audio" id="screenShareAudioOption" for="screenShareAudio">
+          <input type="checkbox" id="screenShareAudio">
+          <span><strong>Incluir áudio da transmissão</strong><small>O microfone continua separado; a disponibilidade depende do aplicativo.</small></span>
+        </label>
+        <label class="screen-share-quality" for="screenShareQuality">
+          <span>Qualidade da imagem</span>
+          <select id="screenShareQuality">
+            <option value="480">Econômica · 480p</option>
+            <option value="720">720p</option>
+            <option value="1080" selected>Recomendada · 1080p</option>
+            <option value="1440">Alta · 1440p</option>
+            <option value="2160">Máxima · 4K</option>
+          </select>
+          <small>Resoluções maiores exigem uma tela e conexão compatíveis.</small>
+        </label>
+      </div>
+      <div class="screen-share-audio-fallback" id="screenShareAudioFallback" hidden>
+        <p>O navegador não conseguiu iniciar o áudio dessa origem. Você pode tentar compartilhar somente o vídeo.</p>
+        <button type="button" id="screenShareRetryWithoutAudio">Continuar sem áudio</button>
+      </div>
+      <section class="window-share-picker" id="windowSharePicker" hidden aria-label="Janelas abertas">
+        <div class="window-share-grid" id="windowShareSources"></div>
+        <p class="window-share-error" id="windowShareError" role="status"></p>
+        <footer class="window-share-actions">
+          <button type="button" id="windowShareBack">Voltar</button>
+          <button type="button" id="windowShareConfirm" disabled>Compartilhar</button>
+        </footer>
+      </section>
+    </section>
+  </div>
+
+  <div class="preferences-modal" id="settingsModal" aria-hidden="true">
+    <section class="preferences-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header><div><span>HUBB</span><h2 id="settingsTitle">Personalizar</h2></div><button type="button" id="closeSettings" aria-label="Fechar">×</button></header>
+      <div class="profile-settings">
+        <span class="dm-avatar green settings-avatar" id="settingsAvatar">VC</span>
+        <div><strong id="settingsUsername">Você</strong><span>Seu perfil neste dispositivo</span></div>
+        <label class="upload-avatar" for="avatarInput">Trocar foto</label>
+        <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" hidden>
+        <button type="button" class="remove-avatar" id="removeAvatar">Remover</button>
+      </div>
+      <div class="account-settings"><button type="button" id="logoutButton">Sair da conta</button></div>
+      <div class="theme-settings"><h3>Cor do sistema</h3><p>Escolha uma cor de destaque para a interface.</p>
+        <div class="theme-options">
+          <button type="button" data-theme-choice="green"><i></i>Verde</button>
+          <button type="button" data-theme-choice="blue"><i></i>Azul</button>
+          <button type="button" data-theme-choice="violet"><i></i>Violeta</button>
+          <button type="button" data-theme-choice="amber"><i></i>Âmbar</button>
+        </div>
+      </div>
+      <div class="voice-preferences">
+        <h3>Áudio e voz</h3><p>Configure os dispositivos usados nas chamadas.</p>
+        <div>
+          <button type="button" class="device-menu-toggle" data-device-kind="audioinput" aria-label="Selecionar microfone" title="">Microfone</button>
+          <button type="button" class="device-menu-toggle" data-device-kind="audiooutput" aria-label="Selecionar saída de áudio" title="">Saída de áudio</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="auth-modal" id="authModal" aria-hidden="true">
+    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-brand">HUBB</div>
+      <h2 id="authTitle">Entre na sua conta</h2>
+      <p id="authDescription">Use sua conta para acessar suas conversas e comunidades.</p>
+      <form id="authForm">
+        <label for="authUsername">Nome de usuário</label>
+        <input id="authUsername" name="username" maxlength="24" autocomplete="username" required>
+        <label for="authPassword">Senha</label>
+        <input id="authPassword" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+        <p id="authFeedback" aria-live="polite"></p>
+        <button type="submit" id="authSubmit">Entrar</button>
+      </form>
+      <button type="button" class="auth-mode-toggle" id="authModeToggle">Criar uma conta</button>
+      <p class="auth-password-note" id="authPasswordNote" hidden>Use uma senha com pelo menos 12 caracteres. Não há recuperação de senha.</p>
+    </section>
+  </div>
+
+  <div class="channel-create-modal" id="channelCreateModal" aria-hidden="true">
+    <form class="channel-create-card" id="channelCreateForm" role="dialog" aria-modal="true" aria-labelledby="channelCreateTitle">
+      <header class="channel-create-header">
+        <div><h2 id="channelCreateTitle">Criar canal</h2><p id="channelCreateContext">em Canais de Texto</p></div>
+        <button type="button" id="closeChannelCreate" aria-label="Fechar">×</button>
+      </header>
+      <fieldset class="channel-type-fieldset">
+        <legend>Tipo de canal</legend>
+        <label class="channel-type-option">
+          <input type="radio" name="channelType" value="text" checked>
+          <span class="channel-type-copy"><strong><span class="channel-type-glyph">#</span> Texto</strong><small>Envie mensagens, imagens, GIFs, emojis, opiniões e piadas</small></span>
+        </label>
+        <label class="channel-type-option">
+          <input type="radio" name="channelType" value="voice">
+          <span class="channel-type-copy"><strong><svg class="channel-type-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Voz</strong><small>Passe tempo com a turma com voz, vídeo e compartilhamento de tela</small></span>
+        </label>
+        <label class="channel-type-option">
+          <input type="radio" name="channelType" value="forum">
+          <span class="channel-type-copy"><strong><span class="channel-type-glyph">▤</span> Fórum</strong><small>Crie um espaço para discussões organizadas</small></span>
+        </label>
+      </fieldset>
+      <label class="channel-name-label" for="channelCreateName">Nome do canal</label>
+      <div class="channel-name-input"><span id="channelCreatePrefix">#</span><input id="channelCreateName" name="name" maxlength="40" autocomplete="off" placeholder="novo-canal" required><span class="channel-name-emoji" aria-hidden="true">☺</span></div>
+      <div class="channel-private-row">
+        <div><label for="channelCreatePrivate">🔒 Canal privado</label><p>Somente membros e cargos selecionados poderão visualizar esse canal.</p></div>
+        <label class="channel-switch"><input id="channelCreatePrivate" type="checkbox"><span></span></label>
+      </div>
+      <p class="channel-create-error" id="channelCreateError" aria-live="polite"></p>
+      <footer class="channel-create-actions"><button type="button" id="cancelChannelCreate">Cancelar</button><button type="submit" id="submitChannelCreate" disabled>Criar canal</button></footer>
+    </form>
+  </div>
+
+  <div class="role-manager-modal" id="roleManagerModal" aria-hidden="true">
+    <section class="role-manager-card" role="dialog" aria-modal="true" aria-labelledby="roleManagerTitle">
+      <header class="role-manager-header">
+        <div><span>CONFIGURAÇÕES DO SERVIDOR</span><h2 id="roleManagerTitle">Cargos e permissões</h2></div>
+        <button type="button" id="closeRoleManager" aria-label="Fechar">×</button>
+      </header>
+      <div class="role-manager-layout">
+        <aside class="role-manager-sidebar">
+          <strong>HIERARQUIA</strong>
+          <p>O dono está acima de todos. Cargos mais altos aparecem primeiro.</p>
+          <div class="role-owner-label" id="roleOwnerLabel"></div>
+          <div class="role-list" id="roleManagerList"></div>
+          <form id="createRoleForm" class="create-role-form">
+            <label for="newRoleName">Criar cargo</label>
+            <div><input id="newRoleName" maxlength="32" placeholder="Nome do cargo" required><button type="submit" aria-label="Criar cargo">＋</button></div>
+          </form>
+        </aside>
+        <div class="role-manager-content">
+          <section class="role-editor">
+            <header><div><h3 id="selectedRoleTitle">Selecione um cargo</h3><p>Permissões gerais e posição na hierarquia.</p></div><div class="role-order-actions"><button type="button" id="moveRoleUp" aria-label="Mover cargo para cima" title="Mover para cima">↑</button><button type="button" id="moveRoleDown" aria-label="Mover cargo para baixo" title="Mover para baixo">↓</button><button type="button" id="deleteRoleButton">Excluir cargo</button></div></header>
+            <form id="roleEditForm">
+              <label class="role-name-field">Nome do cargo<input id="editRoleName" maxlength="32" required></label>
+              <label class="role-color-field">Cor<input id="editRoleColor" type="color" value="#5865f2"></label>
+              <fieldset><legend>Permissões gerais</legend><div class="role-permission-list" id="rolePermissionList"></div></fieldset>
+              <button type="submit" class="role-save-button">Salvar cargo</button>
+            </form>
+          </section>
+          <section class="role-members-section">
+            <h3>Atribuir cargos aos membros</h3><p>É possível atribuir mais de um cargo a cada membro. O dono não pode receber ou perder cargos.</p>
+            <div id="roleMembersList"></div>
+          </section>
+          <section class="channel-role-section">
+            <h3>Permissões por canal</h3><p>Defina permissões específicas para um cargo neste canal. “Herdar” usa a permissão geral do cargo.</p>
+            <div class="channel-role-selectors"><label>Canal<select id="roleChannelSelect"></select></label><label>Cargo<select id="roleChannelRoleSelect"></select></label></div>
+            <div class="role-channel-permission-list" id="roleChannelPermissionList"></div>
+            <button type="button" id="saveChannelRolePermissions" class="role-save-button">Salvar permissões do canal</button>
+          </section>
+        </div>
+      </div>
+      <p class="role-manager-feedback" id="roleManagerFeedback" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="create-server-modal" id="createServerModal" aria-hidden="true">
+    <section class="create-server-card" role="dialog" aria-modal="true" aria-labelledby="createServerTitle">
+      <header>
+        <div><span>HUBB</span><h2 id="createServerTitle">Criar seu servidor</h2></div>
+        <button type="button" id="closeCreateServer" aria-label="Fechar" onclick="document.getElementById('createServerModal').classList.remove('open');document.getElementById('createServerModal').setAttribute('aria-hidden','true');if(window.closeCreateServerDialog)window.closeCreateServerDialog()">×</button>
+      </header>
+      <div class="create-server-step" id="serverTemplateStep">
+        <p class="create-server-description">Seu servidor é onde você e seus amigos se reúnem. Crie o seu e comece a interagir.</p>
+        <button type="button" class="server-template server-template-own" onclick="hubbShowServerAudience()">
+          <span class="server-template-icon">▣</span><span><strong>Criar o meu</strong><small>Comece com um servidor em branco</small></span><b>›</b>
+        </button>
+        <h3>Começar de um modelo</h3>
+        <div class="server-template-list">
+          <button type="button" class="server-template" onclick="chooseServerTemplate('games')"><span class="server-template-icon">🎮</span><span><strong>Jogos</strong></span><b>›</b></button>
+          <button type="button" class="server-template" onclick="chooseServerTemplate('friends')"><span class="server-template-icon">💗</span><span><strong>Amigos</strong></span><b>›</b></button>
+          <button type="button" class="server-template" onclick="chooseServerTemplate('study')"><span class="server-template-icon">📚</span><span><strong>Grupo de estudos</strong></span><b>›</b></button>
+          <button type="button" class="server-template" onclick="chooseServerTemplate('school')"><span class="server-template-icon">🏫</span><span><strong>Clube escolar</strong></span><b>›</b></button>
+          <button type="button" class="server-template" onclick="chooseServerTemplate('community')"><span class="server-template-icon">🌿</span><span><strong>Comunidade local</strong></span><b>›</b></button>
+          <button type="button" class="server-template" onclick="chooseServerTemplate('creators')"><span class="server-template-icon">🎨</span><span><strong>Artistas e Criadores</strong></span><b>›</b></button>
+        </div>
+        <div class="server-invite-footer"><strong>Já tem um convite?</strong><button type="button" onclick="showJoinServerStep()">Entrar em um servidor</button></div>
+        <button type="button" class="create-server-cancel" id="cancelCreateServer" onclick="document.getElementById('createServerModal').classList.remove('open');document.getElementById('createServerModal').setAttribute('aria-hidden','true');if(window.closeCreateServerDialog)window.closeCreateServerDialog()">Cancelar</button>
+      </div>
+      <div class="create-server-step server-audience-step" id="serverAudienceStep" hidden>
+        <p class="create-server-description">Para podermos te ajudar com as configurações, seu novo servidor é para alguns amigos ou uma grande comunidade?</p>
+        <button type="button" class="server-template" onclick="hubbChooseServerAudience('friends')">
+          <span class="server-template-icon">🕹️</span><span><strong>Para meus amigos e eu</strong></span><b>›</b>
+        </button>
+        <button type="button" class="server-template" onclick="hubbChooseServerAudience('community')">
+          <span class="server-template-icon">🌎</span><span><strong>Para um clube ou comunidade</strong></span><b>›</b>
+        </button>
+        <p class="server-audience-skip">Não sabe? Você pode <button type="button" onclick="hubbChooseServerAudience('skip')">pular essa pergunta</button> por enquanto.</p>
+        <button type="button" class="server-audience-back" onclick="hubbBackToServerTemplates()">Voltar</button>
+      </div>
+      <form id="createServerForm" class="create-server-step" onsubmit="createServer(event)" hidden>
+        <button type="button" class="create-server-back" onclick="showServerTemplateStep()">‹ Voltar</button>
+        <p id="selectedTemplateDescription" class="create-server-description"></p>
+        <label for="createServerName">Nome do servidor</label>
+        <input id="createServerName" name="name" maxlength="48" autocomplete="off" placeholder="Ex.: Amigos" required>
+        <p id="createServerError" aria-live="polite"></p>
+        <div class="create-server-actions"><button type="button" id="cancelCreateServerForm" onclick="document.getElementById('createServerModal').classList.remove('open');document.getElementById('createServerModal').setAttribute('aria-hidden','true');if(window.closeCreateServerDialog)window.closeCreateServerDialog()">Cancelar</button><button type="submit">Criar servidor</button></div>
+      </form>
+      <form id="joinServerForm" class="create-server-step" onsubmit="joinServerByInvite(event)" hidden>
+        <button type="button" class="create-server-back" onclick="showServerTemplateStep()">‹ Voltar</button>
+        <p class="create-server-description">Cole o link ou código de convite para entrar em um servidor.</p>
+        <label for="serverInviteCode">Link ou código de convite</label>
+        <input id="serverInviteCode" name="invite" autocomplete="off" placeholder="Cole o link ou código de convite" required>
+        <p id="joinServerError" aria-live="polite"></p>
+        <div class="create-server-actions"><button type="button" onclick="document.getElementById('createServerModal').classList.remove('open');document.getElementById('createServerModal').setAttribute('aria-hidden','true');if(window.closeCreateServerDialog)window.closeCreateServerDialog()">Cancelar</button><button type="submit">Entrar</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="server-invite-modal" id="serverInviteModal" aria-hidden="true">
+    <section class="server-invite-card" role="dialog" aria-modal="true" aria-labelledby="serverInviteTitle">
+      <header>
+        <div><span>CONVITE DO SERVIDOR</span><h2 id="serverInviteTitle">Convidar pessoas</h2></div>
+        <button type="button" id="closeServerInvite" aria-label="Fechar">×</button>
+      </header>
+      <p>Compartilhe este link para convidar pessoas para o servidor.</p>
+      <label for="serverInviteLink">Link do convite</label>
+      <div class="server-invite-link-row">
+        <input id="serverInviteLink" type="text" readonly aria-label="Link do convite">
+        <button type="button" id="copyServerInvite">Copiar</button>
+      </div>
+      <p id="serverInviteFeedback" aria-live="polite"></p>
+      <footer><button type="button" id="closeServerInviteDone">Fechar</button></footer>
+    </section>
+  </div>
+
+  <div class="device-menu" id="deviceMenu" hidden>
+    <header><strong id="deviceMenuTitle">Dispositivos de áudio</strong><button type="button" id="closeDeviceMenu" aria-label="Fechar">×</button></header>
+    <div id="deviceOptions"></div>
+    <section id="voiceInputSettings" class="voice-input-settings" hidden>
+      <div class="voice-settings-divider"></div>
+      <h3>Processamento do microfone</h3>
+      <div class="voice-profile-options">
+        <button type="button" data-input-profile="isolation">Isolamento de voz</button>
+        <button type="button" data-input-profile="studio">Estúdio</button>
+        <button type="button" data-input-profile="personalized">Personalizado</button>
+      </div>
+      <div class="voice-processing-options">
+        <label><input type="checkbox" id="echoCancellation" data-audio-setting="echoCancellation"><span>Cancelar eco</span></label>
+        <label><input type="checkbox" id="noiseSuppression" data-audio-setting="noiseSuppression"><span>Reduzir ruído de fundo</span></label>
+        <label><input type="checkbox" id="noiseGate" data-audio-setting="noiseGate"><span>Cortar teclado quando não estiver falando</span></label>
+        <label><input type="checkbox" id="autoGainControl" data-audio-setting="autoGainControl"><span>Ajustar ganho automaticamente</span></label>
+      </div>
+      <p class="voice-processing-hint">O filtro forte reduz sons nas pausas; pode cortar vozes muito baixas.</p>
+      <label class="input-volume-control" for="inputVolume">
+        <span>Ganho do microfone <output id="inputVolumeValue">100%</output></span>
+        <input type="range" id="inputVolume" min="0" max="200" value="100">
+      </label>
+      <div class="input-level-control"><strong>Nível de entrada</strong><div class="input-level-bars" id="inputLevelBars" aria-label="Nível do microfone"></div></div>
+      <div class="voice-settings-divider"></div>
+      <button type="button" class="voice-settings-link" id="voiceSettingsButton">⚙ Configurações de voz</button>
+    </section>
+    <p id="deviceMenuHint"></p>
+  </div>
+  <script>
+    window.hubbShowServerAudience = function () {
+      try { if (typeof window.showServerAudienceStep === "function") return window.showServerAudienceStep(); } catch (_) {}
+      const modal = document.getElementById("createServerModal");
+      modal.dataset.audience = "";
+      document.getElementById("serverTemplateStep").hidden = true;
+      document.getElementById("serverAudienceStep").hidden = false;
+      document.getElementById("createServerForm").hidden = true;
+      document.getElementById("joinServerForm").hidden = true;
+      document.getElementById("createServerTitle").textContent = "Conte-nos mais sobre o seu servidor";
+    };
+    window.hubbChooseServerAudience = function (audience) {
+      try { if (typeof window.chooseServerAudience === "function") return window.chooseServerAudience(audience); } catch (_) {}
+      const modal = document.getElementById("createServerModal");
+      modal.dataset.audience = audience === "skip" ? "" : audience;
+      document.getElementById("serverTemplateStep").hidden = true;
+      document.getElementById("serverAudienceStep").hidden = true;
+      document.getElementById("joinServerForm").hidden = true;
+      document.getElementById("createServerForm").hidden = false;
+      document.getElementById("createServerTitle").textContent = "Dê um nome ao seu servidor";
+      document.getElementById("selectedTemplateDescription").textContent = "Comece com um servidor em branco.";
+      document.getElementById("createServerName").focus();
+    };
+    window.hubbBackToServerTemplates = function () {
+      try { if (typeof window.showServerTemplateStep === "function") return window.showServerTemplateStep(); } catch (_) {}
+      document.getElementById("serverTemplateStep").hidden = false;
+      document.getElementById("serverAudienceStep").hidden = true;
+      document.getElementById("createServerForm").hidden = true;
+      document.getElementById("joinServerForm").hidden = true;
+      document.getElementById("createServerTitle").textContent = "Criar seu servidor";
+    };
+  </script>
+  <script src="app.js?v=97"></script>
+</body>
+</html>
